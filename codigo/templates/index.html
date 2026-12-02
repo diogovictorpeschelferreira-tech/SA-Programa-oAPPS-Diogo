@@ -19,7 +19,7 @@
             --primary-light: #eef2ff;
             --border: #e2e8f0;
             --focus-ring: rgba(79, 70, 229, 0.18);
-            
+           
             /* Cores de Status */
             --success-bg: #dcfce7;
             --success-text: #15803d;
@@ -320,6 +320,46 @@
             color: var(--danger-text);
         }
 
+        /* Tabela de alunos cadastrados */
+        .tabela-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px;
+            margin-top: 32px;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
+            overflow-x: auto;
+        }
+
+        .tabela-container h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+        }
+
+        .tabela-alunos {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .tabela-alunos th,
+        .tabela-alunos td {
+            padding: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tabela-alunos th {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .tabela-alunos td {
+            font-size: 0.9rem;
+        }
+
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
@@ -415,6 +455,49 @@
         <a href="/" class="btn btn-secondary">← Cadastrar Nova Turma</a>
     </div>
     {% endif %}
+        <!-- Alunos cadastrados no banco de dados -->
+    <div class="tabela-container">
+        <h2>Alunos cadastrados no banco de dados</h2>
+
+        <table class="tabela-alunos">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Idade</th>
+                    <th>Nota 1</th>
+                    <th>Nota 2</th>
+                    <th>Nota 3</th>
+
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for aluno in alunos_cadastrados %}
+                <tr>
+                    <td>{{ aluno.id }}</td>
+                    <td>{{ aluno.nome }}</td>
+                    <td>{{ aluno.idade }}</td>
+                    <td>{{ aluno.nota1 }}</td>
+                    <td>{{ aluno.nota2 }}</td>
+                    <td>{{ aluno.nota3 }}</td>
+                   <td>
+    <a href="/editar/{{ aluno.id }}">Editar</a>
+
+    <form method="POST" action="/excluir/{{ aluno.id }}">
+        <button type="submit">Excluir</button>
+    </form>
+</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">Nenhum aluno cadastrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 </body>

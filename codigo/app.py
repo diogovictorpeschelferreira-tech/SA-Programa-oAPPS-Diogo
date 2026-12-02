@@ -1,6 +1,25 @@
-from flask import Flask, render_template, request
-
+import sqlite3
+from pathlib import Path
+from flask import Flask, render_template, request, redirect, url_for
 app = Flask(__name__)
+# Caminhos do banco de dados
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+DB_DIR = BASE_DIR / "banco_de_dados"
+DB_PATH = DB_DIR / "sistema.db"
+SQL_PATH = DB_DIR / "estrutura.sql"
+
+
+# Criar e configurar o banco de dados
+def inicializar_banco():
+    DB_DIR.mkdir(exist_ok=True)
+
+    with sqlite3.connect(DB_PATH) as conexao:
+        sql = SQL_PATH.read_text(encoding="utf-8")
+        conexao.executescript(sql)
+
+
+inicializar_banco()
 
 NUM_ALUNOS = 3
 NUM_NOTAS = 3
@@ -25,11 +44,81 @@ def classificar(media):
         return "FICOU EM RECUPERAÇÃO", "recuperacao"
     return "FOI REPROVADO", "reprovado"
 
+@app.route("/editar/<int:id>")
+def editar(id):
+    with sqlite3.connect(DB_PATH) as conexao:
+        conexao.row_factory = sqlite3.Row
+
+        aluno = conexao.execute("""
+            SELECT * FROM alunos WHERE id = ?
+        """, (id,)).fetchone()
+
+    if aluno is None:
+        return "Aluno não encontrado.", 404
+
+    return render_template("editar.html", aluno=aluno)
+
+
+@app.route("/atualizar/<int:id>", methods=["POST"])
+def atualizar(id):
+    try:
+        nome = (request.form.get("nome") or "").strip()
+
+        if not nome:
+            raise ValueError("Informe o nome do aluno.")
+
+        idade = ler_numero("idade", int, "a idade")
+
+        if not (14 <= idade <= 18):
+            raise ValueError("A idade deve estar entre 14 e 18 anos.")
+
+        notas = []
+
+        for n in range(1, 4):
+            nota = ler_numero(f"nota{n}", float, f"a nota {n}")
+
+            if not (0 <= nota <= 10):
+                raise ValueError("As notas devem estar entre 0 e 10.")
+
+            notas.append(nota)
+
+        with sqlite3.connect(DB_PATH) as conexao:
+            cursor = conexao.execute("""
+                UPDATE alunos
+                SET nome = ?, idade = ?, nota1 = ?, nota2 = ?, nota3 = ?
+                WHERE id = ?
+            """, (nome, idade, notas[0], notas[1], notas[2], id))
+
+            if cursor.rowcount == 0:
+                return "Aluno não encontrado.", 404
+
+        return redirect(url_for("index"))
+
+    except ValueError as e:
+        return str(e), 400
+
+@app.route("/excluir/<int:id>", methods=["POST"])
+def excluir(id):
+    with sqlite3.connect(DB_PATH) as conexao:
+        cursor = conexao.execute("""
+            DELETE FROM alunos
+            WHERE id = ?
+        """, (id,))
+
+        if cursor.rowcount == 0:
+            return "Aluno não encontrado.", 404
+
+    return redirect(url_for("index"))
 
 @app.route("/", methods=["GET", "POST"])
 def index():
     resultado = None
     erro = None
+    with sqlite3.connect(DB_PATH) as conexao:
+        conexao.row_factory = sqlite3.Row
+        alunos_cadastrados = conexao.execute("""
+            SELECT * FROM alunos
+        """).fetchall()
 
     if request.method == "POST":
         try:
@@ -56,20 +145,44 @@ def index():
                 media = round(sum(notas) / NUM_NOTAS, 2)
                 situacao, status_class = classificar(media)
 
-                alunos.append({
-                    "nome": nome,
-                    "idade": idade,
-                    "media": media,
-                    "situacao": situacao,
-                    "status_class": status_class,
+                alunos.append({  
+    "nome": nome,
+    "idade": idade,
+    "nota1": notas[0],
+    "nota2": notas[1],
+    "nota3": notas[2],
+    "media": media,
+    "situacao": situacao,
+    "status_class": status_class
                 })
+
+        
+            with sqlite3.connect(DB_PATH) as conexao:
+                conexao.executemany("""
+                    INSERT INTO alunos (nome, idade, nota1, nota2, nota3)
+                    VALUES (?, ?, ?, ?, ?)
+                """, [
+                    (
+                        aluno["nome"],
+                        aluno["idade"],
+                        aluno["nota1"],
+                        aluno["nota2"],
+                        aluno["nota3"]
+                    )
+                    for aluno in alunos
+                ])
 
             resultado = alunos
 
         except ValueError as e:
             erro = str(e)
 
-    return render_template("index.html", resultado=resultado, erro=erro)
+    return render_template(
+    "index.html",
+    resultado=resultado,
+    erro=erro,
+    alunos_cadastrados=alunos_cadastrados
+)
 
 
 if __name__ == "__main__":
