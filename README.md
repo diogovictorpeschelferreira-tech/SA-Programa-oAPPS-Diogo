@@ -1,101 +1,203 @@
-# EduPortal - Gestão de Notas
+# EduPortal — Gestão de Notas
 
-## Sobre o projeto
+## 1. Apresentação
 
-O EduPortal é um sistema escolar desenvolvido em Python com Flask e HTML. Seu objetivo é cadastrar informações de estudantes, registrar notas, calcular médias finais e apresentar a situação acadêmica de cada aluno.
+O **EduPortal — Gestão de Notas** é um sistema de gerenciamento escolar desenvolvido em Python, utilizando o framework Flask e o banco de dados SQLite.
 
-O projeto foi desenvolvido para a Situação de Aprendizagem nº 1, na Unidade Curricular Programação de Aplicativos.
+O sistema permite cadastrar estudantes, registrar notas, calcular médias e acompanhar a situação acadêmica. Também oferece recursos para consultar, editar e excluir alunos cadastrados.
 
-## Funcionalidades
+O projeto foi desenvolvido como atividade da Unidade Curricular Programação de Aplicativos.
 
-- Cadastro de 3 estudantes.
-- Registro de nome e idade.
-- Registro de 3 notas por estudante.
-- Validação das idades entre 14 e 18 anos.
-- Validação das notas entre 0 e 10.
-- Cálculo automático da média final.
-- Classificação de aprovação, recuperação ou reprovação.
-- Mensagens de erro para entradas inválidas.
+## 2. Objetivo do Projeto
 
-## Regras de classificação
+O objetivo do EduPortal é facilitar o gerenciamento de informações acadêmicas dos estudantes, oferecendo uma interface simples para registrar dados pessoais e notas escolares.
 
-O sistema calcula a média das três notas de cada estudante.
+O sistema automatiza o cálculo das médias e classifica os estudantes de acordo com seu desempenho.
 
-- **Aprovado:** média igual ou superior a 7,0.
-- **Recuperação:** média igual ou superior a 5,0 e inferior a 7,0.
-- **Reprovado:** média inferior a 5,0.
+## 3. Funcionalidades
 
-As notas devem estar entre 0 e 10, e as idades aceitas pelo sistema estão entre 14 e 18 anos.
+O sistema possui as seguintes funcionalidades:
 
-## Tecnologias utilizadas
+- **Cadastro de alunos:** permite cadastrar três estudantes por formulário.
+- **Registro de informações:** solicita nome, idade e três notas de cada estudante.
+- **Cálculo automático:** calcula a média das três notas de cada aluno.
+- **Classificação acadêmica:** informa se o estudante foi aprovado, ficou em recuperação ou foi reprovado.
+- **Consulta de alunos:** apresenta os estudantes armazenados no banco de dados.
+- **Edição de alunos:** permite atualizar as informações e as notas de um estudante.
+- **Exclusão de alunos:** permite remover estudantes cadastrados.
+- **Persistência de dados:** utiliza SQLite para armazenar as informações, mantendo os registros após o encerramento do sistema.
+- **Validação de dados:** verifica se os campos foram preenchidos corretamente e se os valores respeitam os limites estabelecidos.
 
-- Python
-- Flask
-- HTML
-- CSS
+## 4. Tecnologias Utilizadas
 
-## Organização dos arquivos
+| Tecnologia | Aplicação |
+|---|---|
+| Python | Linguagem principal do sistema |
+| Flask | Desenvolvimento da aplicação web |
+| SQLite | Banco de dados |
+| HTML | Estrutura das páginas |
+| CSS | Estilização da interface |
+| Jinja2 | Integração entre Python e HTML |
+
+Também são utilizadas as bibliotecas nativas `sqlite3` e `pathlib` do Python.
+
+## 5. Regras Acadêmicas
+
+O sistema utiliza as seguintes regras:
+
+**Idade dos estudantes:**
+- Idade mínima: 14 anos.
+- Idade máxima: 18 anos.
+
+**Notas:**
+- Nota mínima: 0.
+- Nota máxima: 10.
+- Cada estudante possui três notas.
+
+**Classificação da média:**
+
+| Média | Situação |
+|---|---|
+| 7,0 ou superior | Aprovado |
+| 5,0 até 6,99 | Recuperação |
+| Inferior a 5,0 | Reprovado |
+
+A média é calculada pela soma das três notas dividida por três, com arredondamento para duas casas decimais.
+
+## 6. Organização do Projeto
+
+A estrutura principal dos arquivos está organizada da seguinte maneira:
 
 ```text
-codigo/
-├── app.py
-└── templates/
-    └── index.html
+SA-ProgramacaoAPPS-Diogo/
+│
+├── banco_de_dados/
+│   ├── crud.sql
+│   ├── estrutura.sql
+│   └── sistema.db
+│
+├── codigo/
+│   ├── templates/
+│   │   ├── editar.html
+│   │   └── index.html
+│   │
+│   └── app.py
+│
+├── documentos/
+│   └── SA_INTEGRAL.md
+│
+├── interface/
+│
+├── .gitignore
+├── Comentários.md
+└── README.md
 ```
 
-- `app.py`: responsável pelo processamento dos dados, validações, cálculo das médias e classificação.
-- `templates/index.html`: responsável pela interface do sistema, formulário de cadastro e apresentação dos resultados.
+**Descrição dos principais arquivos:**
 
-## Como executar o projeto
+- `codigo/app.py`: contém a aplicação Flask, as rotas, as validações, os cálculos e as operações com o banco de dados.
+- `codigo/templates/index.html`: apresenta o formulário de cadastro, os resultados e a tabela de alunos cadastrados.
+- `codigo/templates/editar.html`: apresenta o formulário de edição dos estudantes.
+- `banco_de_dados/estrutura.sql`: contém o comando SQL responsável pela criação da tabela de alunos.
+- `banco_de_dados/sistema.db`: banco de dados SQLite criado automaticamente durante a inicialização do sistema.
+- `.gitignore`: define quais arquivos locais e temporários não devem ser enviados ao Git.
 
-### 1. Instalar o Flask
+## 7. Requisitos para Instalação
 
-No terminal do VS Code, execute:
+Para executar o projeto, é necessário possuir:
+
+- Python 3 instalado.
+- Pip para instalação de bibliotecas.
+- Flask.
+- Um editor de código, como o Visual Studio Code (opcional).
+
+O SQLite e o módulo `sqlite3` já fazem parte da instalação padrão do Python.
+
+## 8. Como Instalar e Executar
+
+### Passo 1 — Baixar o projeto
+
+Clone o repositório pelo terminal:
 
 ```bash
-pip install flask
+git clone https://github.com/diogovictorpeschelferreira-tech/SA-Programa-oAPPS-Diogo.git
 ```
 
-### 2. Acessar a pasta do código
+Entre na pasta do projeto:
 
 ```bash
-cd codigo
+cd SA-Programa-oAPPS-Diogo
 ```
 
-### 3. Executar a aplicação
+### Passo 2 — Criar um ambiente virtual
 
 ```bash
-python app.py
+python -m venv venv
 ```
 
-### 4. Abrir no navegador
+### Passo 3 — Ativar o ambiente virtual
 
-Acesse o endereço:
+No Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### Passo 4 — Instalar o Flask
+
+```bash
+python -m pip install Flask
+```
+
+### Passo 5 — Executar o sistema
+
+Na pasta principal do projeto, execute:
+
+```bash
+python codigo/app.py
+```
+
+### Passo 6 — Acessar o sistema
+
+Após iniciar a aplicação, abra o navegador e acesse:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-## Testes
+O EduPortal estará disponível para utilização local.
 
-Foram definidos testes para verificar o funcionamento das validações e classificações do sistema.
+## 9. Banco de Dados
 
-| Teste | Entrada | Resultado esperado |
+O projeto utiliza SQLite para armazenar as informações dos estudantes.
+
+A tabela principal possui o nome `alunos` e contém os seguintes campos:
+
+| Campo | Tipo | Descrição |
 |---|---|---|
-| Nota mínima | 0 | Aceita |
-| Nota máxima | 10 | Aceita |
-| Nota negativa | -1 | Rejeitada |
-| Nota acima do limite | 11 | Rejeitada |
-| Entrada não numérica | Letras | Mensagem de erro |
-| Campo vazio | Sem preenchimento | Mensagem de erro |
-| Média 4,99 | 4,99 | Reprovado |
-| Média 5,00 | 5,00 | Recuperação |
-| Média 6,99 | 6,99 | Recuperação |
-| Média 7,00 | 7,00 | Aprovado |
+| id | INTEGER | Identificador único |
+| nome | TEXT | Nome do estudante |
+| idade | INTEGER | Idade do estudante |
+| nota1 | REAL | Primeira nota |
+| nota2 | REAL | Segunda nota |
+| nota3 | REAL | Terceira nota |
 
-## Desenvolvedor
+O banco é inicializado automaticamente pela função `inicializar_banco()`, localizada no arquivo `app.py`.
 
-**Nome:** Diogo Victor Peschel Ferreira  
-**Turma:** Desenvolvimento de Sistemas  
-**Unidade Curricular:** Programação de Aplicativos  
-**Projeto:** EduPortal - Gestão de Notas
+Essa função executa o arquivo `estrutura.sql` para garantir a criação da tabela necessária.
+
+As operações de cadastro, consulta, atualização e exclusão são realizadas diretamente pelo Python utilizando comandos SQL.
+
+## 10. Desenvolvedor
+
+**Desenvolvedor:** Diogo Victor
+
+**Projeto:** EduPortal — Gestão de Notas
+
+**Unidade Curricular:** Programação de Aplicativos
+
+**Atividade:** Prova B5 — Revisão por Pares
+
+---
+
+*EduPortal — Organização e gerenciamento de informações acadêmicas.*
