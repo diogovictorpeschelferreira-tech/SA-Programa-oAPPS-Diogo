@@ -23,14 +23,16 @@ from flask_wtf.csrf import CSRFProtect
 # CONFIGURAÇÕES DA APLICAÇÃO
 # ==========================================
 
-app = Flask(__name__)
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+app = Flask(__name__, template_folder="templates")
 
 app.config["SECRET_KEY"] = os.environ.get(
     "EDUPORTAL_SECRET_KEY",
     "chave-temporaria-apenas-para-desenvolvimento"
 )
 
-# Proteção contra requisições CSRF
+# Proteção CSRF
 csrf = CSRFProtect(app)
 
 # Registro de erros
@@ -41,8 +43,6 @@ logger = logging.getLogger(__name__)
 # ==========================================
 # CAMINHOS DO PROJETO E BANCO DE DADOS
 # ==========================================
-
-BASE_DIR = Path(__file__).resolve().parent.parent
 
 DB_DIR = BASE_DIR / "banco_de_dados"
 DB_PATH = DB_DIR / "sistema.db"
@@ -69,9 +69,9 @@ NOTA_MAX = 10
 
 @contextmanager
 def banco():
-    """Abre a conexão, controla transações e fecha o banco."""
+    """Abre, controla e fecha a conexão com SQLite."""
 
-    conexao = sqlite3.connect(DB_PATH)
+    conexao = sqlite3.connect(str(DB_PATH))
     conexao.row_factory = sqlite3.Row
 
     try:
@@ -99,10 +99,9 @@ def inicializar_banco():
             f"Arquivo SQL não encontrado: {SQL_PATH}"
         )
 
+    sql = SQL_PATH.read_text(encoding="utf-8")
+
     with banco() as conexao:
-
-        sql = SQL_PATH.read_text(encoding="utf-8")
-
         conexao.executescript(sql)
 
     logger.info("Banco de dados inicializado com sucesso.")
@@ -129,10 +128,9 @@ def ler_numero(campo, tipo, rotulo):
             f"Valor inválido em {rotulo}: '{valor}'."
         )
 
-    # Evita valores especiais como NaN e infinito
     if isinstance(numero, float) and not math.isfinite(numero):
         raise ValueError(
-            f"O valor de {rotulo} precisa ser um número válido."
+            f"O valor de {rotulo} precisa ser válido."
         )
 
     return numero
@@ -442,7 +440,7 @@ def index():
 
                 })
 
-            # Salva todos os alunos em uma única transação
+            # Salva os três alunos no banco
             with banco() as conexao:
 
                 conexao.executemany("""
@@ -485,6 +483,7 @@ def index():
 
             erro = "Ocorreu um erro ao salvar os alunos no banco de dados."
 
+    # Carrega os alunos já cadastrados
     try:
 
         alunos_cadastrados = carregar_alunos()
@@ -511,7 +510,14 @@ def index():
 
 if __name__ == "__main__":
 
-    inicializar_banco()
+    try:
+        inicializar_banco()
 
-    # Utilizar debug=True somente durante o desenvolvimento
-    app.run(debug=True)
+        app.run(
+            debug=True,
+            host="127.0.0.1",
+            port=5000
+        )
+
+    except Exception:
+        logger.exception("Não foi possível iniciar o EduPortal.")
